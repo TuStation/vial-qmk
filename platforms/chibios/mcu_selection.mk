@@ -878,6 +878,37 @@ ifneq ($(findstring AT32F415, $(MCU)),)
   AT32_BOOTLOADER_ADDRESS ?= 0x1FFFAC00
 endif
 
+ifneq ($(findstring CH32F203, $(MCU)),)
+  # Cortex version
+  MCU = cortex-m3
+
+  # ARM version, CORTEX-M0/M1 are 6, CORTEX-M3/M4/M7 are 7
+  ARMV = 7
+
+  ## chip/board settings
+  # - the next two should match the directories in
+  #   <chibios[-contrib]>/os/hal/ports/$(MCU_PORT_NAME)/$(MCU_SERIES)
+  #   OR
+  #   <chibios[-contrib]>/os/hal/ports/$(MCU_FAMILY)/$(MCU_SERIES)
+  MCU_FAMILY = WCH
+  MCU_SERIES = CH32F20x
+  OPT_DEFS += -DCH32F20x_D8
+
+  # Linker script to use
+  # - provided by the CH32_F203_CH32DUINO platform board
+  MCU_LDSCRIPT ?= CH32F203xB
+
+  # Startup code to use
+  MCU_STARTUP ?= ch32f20x
+
+  # Board support
+  BOARD ?= CH32_F203_CH32DUINO
+
+  USE_FPU ?= no
+
+  USE_CHIBIOS_CONTRIB = yes
+endif
+
 ifneq ($(findstring GD32VF103, $(MCU)),)
   # RISC-V
   MCU = risc-v

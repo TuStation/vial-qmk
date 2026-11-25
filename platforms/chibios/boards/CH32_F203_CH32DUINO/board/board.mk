@@ -1,0 +1,4 @@
+BOARDSRC = $(BOARD_PATH)/board/board.c
+BOARDINC = $(BOARD_PATH)/board
+ALLCSRC += $(BOARDSRC)
+ALLINC  += $(BOARDINC)

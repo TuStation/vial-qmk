@@ -94,7 +94,11 @@ ifeq ($(strip $(BOOTLOADER)), kiibohd)
 endif
 ifeq ($(strip $(BOOTLOADER)), stm32duino)
     OPT_DEFS += -DBOOTLOADER_STM32DUINO
+    ifeq ($(MCU_SERIES),CH32F20x)
+    BOARD = CH32_F203_CH32DUINO
+    else
     BOARD = STM32_F103_STM32DUINO
+    endif
     BOOTLOADER_TYPE = stm32duino
 
     # Options to pass to dfu-util when flashing
