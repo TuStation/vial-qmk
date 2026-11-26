@@ -1,10 +1,9 @@
 {
     "manufacturer": "TuStation",
     "maintainer": "TuStation",
-    "url": "",
+    "url": "http://wiki.tustation.cn:100",
     "processor": "CH32F203",
     "bootloader": "stm32duino",
-    "board": "CH32_F203_CH32DUINO",
     "usb": {
         "vid": "0x5451",
         "device_version": "0.0.1"
@@ -12,14 +11,17 @@
     "diode_direction": "COL2ROW",
     "backlight": {
         "driver": "custom",
-        "on_state": 0,
         "breathing": true,
-        "levels": 5
+        "levels": 5,
+        "default": {
+            "on": true,
+            "brightness": 2,
+            "breathing": true
+        }
     },
     "features": {
         "bootmagic": true,
         "backlight": true,
-        "console": true,
         "extrakey": true,
         "mousekey": true,
         "nkro": true

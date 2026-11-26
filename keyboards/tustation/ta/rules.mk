@@ -1,1 +1,1 @@
-SRC += backlight.c
+SRC += mcu.c backlight.c
