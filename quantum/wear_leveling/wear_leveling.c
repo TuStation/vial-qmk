@@ -481,6 +481,11 @@ static wear_leveling_status_t wear_leveling_playback_log(void) {
     uint32_t               address         = (WEAR_LEVELING_LOGICAL_SIZE) + 8; // +8 due to the FNV1a_64 of the consolidated area
     while (!cancel_playback && address < (WEAR_LEVELING_BACKING_SIZE)) {
         backing_store_int_t value;
+        if (backing_store_is_erased(address)) {
+            wl_dprintf("Found erased slot, no more log entries\n");
+            cancel_playback = true;
+            break;
+        }
         bool                ok = backing_store_read(address, &value);
         if (!ok) {
             wl_dprintf("Failed to load from backing store, skipping playback of write log\n");
@@ -754,6 +759,16 @@ __attribute__((weak)) bool backing_store_read_bulk(uint32_t address, backing_sto
         }
     }
     return true;
+}
+
+/**
+ * Weak implementation for backing stores whose erased representation already
+ * decodes to zero. Drivers with a different physical erase value can override
+ * this to stop log playback before the value is decoded.
+ */
+__attribute__((weak)) bool backing_store_is_erased(uint32_t address) {
+    (void)address;
+    return false;
 }
 
 /**

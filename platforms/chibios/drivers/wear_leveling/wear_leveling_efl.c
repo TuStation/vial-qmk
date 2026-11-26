@@ -25,6 +25,10 @@ static bool           flash_erased_is_one;
 static volatile bool  is_issuing_read    = false;
 static volatile bool  ecc_error_occurred = false;
 
+#ifndef EFL_LLD_ERASED_VALUE
+#    define EFL_LLD_ERASED_VALUE (~(backing_store_int_t)0)
+#endif
+
 // "Automatic" detection of the flash size -- ideally ChibiOS would have this already, but alas, it doesn't.
 static inline uint32_t detect_flash_size(void) {
 #if defined(WEAR_LEVELING_EFL_FLASH_SIZE)
@@ -150,13 +154,32 @@ bool backing_store_lock(void) {
     return true;
 }
 
-static backing_store_int_t backing_store_safe_read_from_location(backing_store_int_t *loc) {
+static backing_store_int_t backing_store_safe_read_raw_from_location(backing_store_int_t *loc) {
     backing_store_int_t value;
     is_issuing_read    = true;
     ecc_error_occurred = false;
-    value              = flash_erased_is_one ? ~(*loc) : (*loc);
+    value              = *loc;
     is_issuing_read    = false;
     return value;
+}
+
+static backing_store_int_t backing_store_safe_read_from_location(backing_store_int_t *loc) {
+    backing_store_int_t value = backing_store_safe_read_raw_from_location(loc);
+    return flash_erased_is_one ? ~value : value;
+}
+
+bool backing_store_is_erased(uint32_t address) {
+    uint32_t             offset = (base_offset + address);
+    backing_store_int_t *loc    = (backing_store_int_t *)flashGetOffsetAddress(flash, offset);
+    backing_store_int_t  value  = backing_store_safe_read_raw_from_location(loc);
+
+    if (ecc_error_occurred) {
+        bs_dprintf("Failed to inspect backing store, ECC error detected\n");
+        ecc_error_occurred = false;
+        return false;
+    }
+
+    return value == (backing_store_int_t)EFL_LLD_ERASED_VALUE;
 }
 
 bool backing_store_read(uint32_t address, backing_store_int_t *value) {
